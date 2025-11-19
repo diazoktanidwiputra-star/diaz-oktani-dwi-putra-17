@@ -1,0 +1,296 @@
+#include <iostream>
+#include <string>
+#include <windows.h>
+#include <cstdlib>
+#include <ctime>
+using namespace std;
+
+//==================================================
+//  FUNGSI WARNA
+//==================================================
+void setColor(int color) {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+void resetColor() {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), 7);
+}
+
+//==================================================
+//  ANIMASI HUJAN (turun vertikal)
+//==================================================
+void animasiHujan() {
+    srand(time(0));
+    const int tinggi = 10;
+    const int lebar = 50;
+
+    for (int t = 0; t < tinggi; t++) {
+        system("cls");
+
+        for (int i = 0; i < tinggi; i++) {
+            for (int j = 0; j < lebar; j++) {
+                int randomChar = rand() % 10;
+
+                if (randomChar < 2) {
+                    setColor(11);  // garis hujan
+                    cout << "|";
+                } else if (randomChar < 4) {
+                    setColor(9);   // titik hujan
+                    cout << ".";
+                } else {
+                    cout << " ";
+                }
+                resetColor();
+            }
+            cout << endl;
+        }
+
+        Sleep(80);
+    }
+
+    system("cls");
+}
+
+//==================================================
+//  ANIMASI BANJIR NAIK (warna berubah)
+//==================================================
+void animasiBanjir() {
+    animasiHujan();   // <<— tampilkan hujan dulu
+
+    srand(time(0));
+    int tinggi = 15;
+
+    for (int i = 0; i <= tinggi; i++) {
+        system("cls");
+
+        int warnaAir[] = {3, 11, 9, 10, 12, 14};
+        int color = warnaAir[rand() % 6];
+        setColor(color);
+
+        for (int j = 0; j < i; j++) {
+            cout << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" << endl;
+        }
+
+        resetColor();
+        Sleep(90);
+    }
+
+    system("cls");
+}
+
+//==================================================
+//  STRUKTUR NODE DLL
+//==================================================
+struct Node {
+    string tanggal;
+    string nama;
+    string layanan;
+    Node* next;
+    Node* prev;
+};
+
+Node* head = NULL;
+Node* tail = NULL;
+
+int jumlahData = 0;
+const int MAX_DATA = 5;
+
+//==================================================
+//  INSERT KANAN
+//==================================================
+void insertKanan() {
+    if (jumlahData >= MAX_DATA) {
+        cout << ">> DATA SUDAH MAKSIMAL (5)!\n";
+        return;
+    }
+
+    Node* baru = new Node;
+
+    cout << "Masukkan Tanggal (dd/mm/yyyy): ";
+    cin >> baru->tanggal;
+    cin.ignore();
+    cout << "Masukkan Nama Mahasiswa: ";
+    getline(cin, baru->nama);
+    cout << "Masukkan Jenis Layanan: ";
+    getline(cin, baru->layanan);
+
+    baru->next = NULL;
+    baru->prev = NULL;
+
+    if (head == NULL)
+        head = tail = baru;
+    else {
+        tail->next = baru;
+        baru->prev = tail;
+        tail = baru;
+    }
+
+    jumlahData++;
+
+    animasiBanjir();
+    cout << ">> Data berhasil ditambahkan dari KANAN!\n\n";
+}
+
+//==================================================
+//  INSERT KIRI
+//==================================================
+void insertKiri() {
+    if (jumlahData >= MAX_DATA) {
+        cout << ">> DATA SUDAH MAKSIMAL (5)!\n";
+        return;
+    }
+
+    Node* baru = new Node;
+
+    cout << "Masukkan Tanggal (dd/mm/yyyy): ";
+    cin >> baru->tanggal;
+    cin.ignore();
+    cout << "Masukkan Nama Mahasiswa: ";
+    getline(cin, baru->nama);
+    cout << "Masukkan Jenis Layanan: ";
+    getline(cin, baru->layanan);
+
+    baru->next = NULL;
+    baru->prev = NULL;
+
+    if (head == NULL)
+        head = tail = baru;
+    else {
+        baru->next = head;
+        head->prev = baru;
+        head = baru;
+    }
+
+    jumlahData++;
+
+    animasiBanjir();
+    cout << ">> Data berhasil ditambahkan dari KIRI!\n\n";
+}
+
+//==================================================
+//  DELETE KANAN
+//==================================================
+void deleteKanan() {
+    if (head == NULL) {
+        cout << ">> DATA MASIH KOSONG!\n";
+        return;
+    }
+
+    Node* hapus = tail;
+
+    if (head == tail)
+        head = tail = NULL;
+    else {
+        tail = tail->prev;
+        tail->next = NULL;
+    }
+
+    animasiBanjir();
+    cout << ">> Data terhapus dari KANAN: " << hapus->nama << endl;
+
+    delete hapus;
+    jumlahData--;
+}
+
+//==================================================
+//  DELETE KIRI
+//==================================================
+void deleteKiri() {
+    if (head == NULL) {
+        cout << ">> DATA MASIH KOSONG!\n";
+        return;
+    }
+
+    Node* hapus = head;
+
+    if (head == tail)
+        head = tail = NULL;
+    else {
+        head = head->next;
+        head->prev = NULL;
+    }
+
+    animasiBanjir();
+    cout << ">> Data terhapus dari KIRI: " << hapus->nama << endl;
+
+    delete hapus;
+    jumlahData--;
+}
+
+//==================================================
+//  TAMPIL DATA
+//==================================================
+void tampilData() {
+    if (head == NULL) {
+        cout << ">> Belum ada data tersimpan.\n";
+        return;
+    }
+
+    cout << "\n============ DATA LAYANAN ADMINISTRASI ============\n";
+
+    Node* temp = head;
+    int no = 1;
+
+    while (temp != NULL) {
+        cout << "-----------------------------------------------\n";
+        cout << "No            : " << no++ << endl;
+        cout << "Tanggal       : " << temp->tanggal << endl;
+        cout << "Nama          : " << temp->nama << endl;
+        cout << "Jenis Layanan : " << temp->layanan << endl;
+        temp = temp->next;
+    }
+
+    cout << "-----------------------------------------------\n\n";
+}
+
+//==================================================
+//  MENU UTAMA
+//==================================================
+int main() {
+    int pilih, sub;
+
+    while (true) {
+        cout << "=================================================\n";
+        cout << " SISTEM LAYANAN ADMINISTRASI (DOUBLE LINKED LIST)\n";
+        cout << "            + ANIMASI HUJAN & BANJIR            \n";
+        cout << "=================================================\n";
+
+        cout << "1. Insert Data\n";
+        cout << "2. Delete Data\n";
+        cout << "3. Tampilkan Data\n";
+        cout << "4. Exit\n";
+        cout << "Pilih menu: ";
+        cin >> pilih;
+
+        switch (pilih) {
+        case 1:
+            cout << "1. Insert Kanan\n2. Insert Kiri\nPilih: ";
+            cin >> sub;
+            if (sub == 1) insertKanan();
+            else insertKiri();
+            break;
+
+        case 2:
+            cout << "1. Delete Kanan\n2. Delete Kiri\nPilih: ";
+            cin >> sub;
+            if (sub == 1) deleteKanan();
+            else deleteKiri();
+            break;
+
+        case 3:
+            tampilData();
+            break;
+
+        case 4:
+            animasiBanjir();
+            cout << ">> Program selesai.\n";
+            return 0;
+
+        default:
+            cout << ">> Pilihan tidak valid!\n";
+        }
+
+        system("pause");
+        system("cls");
+    }
+}
